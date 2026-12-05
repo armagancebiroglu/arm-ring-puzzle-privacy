@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://ycfienuqgiwxrhipisvu.supabase.co; base-uri 'none'; form-action 'none'; img-src data:"><title>Delete account | ARM Ring Puzzle</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;padding:24px 14px 40px;font:16px/1.55 system-ui,sans-serif;color:#edf5ff;background:radial-gradient(ellipse at top left,#145273 0,transparent 55%),radial-gradient(ellipse at bottom right,#58215f 0,transparent 65%),#0b1530;min-height:100vh}main{max-width:660px;margin:0 auto;border:1px solid #849dc6;border-radius:24px;background:#10213bba;padding:clamp(18px,4vw,34px);box-shadow:0 0 28px #3adcf52b,0 10px 50px #0005}h1{font-size:clamp(25px,5vw,34px);line-height:1.2;margin:10px 0}h2{font-size:18px;margin-top:24px}p{margin:10px 0}small,.muted{color:#c0d0e9}.brand{font-size:13px;font-weight:750;letter-spacing:2px;color:#82e8f7}.note{border-left:3px solid #e6b565;background:#ffffff0a;padding:10px 14px;margin:18px 0}label{display:block;font-weight:650;margin-top:16px}input:not([type=checkbox]){display:block;width:100%;margin-top:6px;padding:12px;border:1px solid #8299bf;border-radius:10px;background:#07152f;color:#fff;font:inherit;letter-spacing:1px;min-height:46px}input:focus,button:focus-visible,a:focus-visible{outline:3px solid #77e3fa;outline-offset:3px}.check{display:flex;align-items:flex-start;gap:10px;font-weight:400;margin:20px 0}.check input{accent-color:#9be6f0;width:20px;height:20px;flex:none;margin-top:3px}button{min-height:46px;border:1px solid #ff92a6;background:#842d49;border-radius:12px;color:#fff;font:inherit;font-weight:700;width:100%;padding:11px;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}a{color:#9be8ff}#status:not(:empty){padding:12px;margin:16px 0 0;border:1px solid #8299bf;border-radius:12px;overflow-wrap:anywhere}#status[data-kind=error]{border-color:#ff9bae}#status[data-kind=success]{border-color:#72e0c6;color:#c4ffeb}ul{padding-left:22px}footer{border-top:1px solid #ffffff24;margin-top:24px;padding-top:12px;font-size:14px} [hidden]{display:none!important}
+</style></head><body><main>
+<div class="brand">ARM RING PUZZLE</div><h1>Delete your account</h1>
+<p>Request permanent deletion of your ARM Ring Puzzle account and associated online game data without reinstalling the app. No email address is required.</p>
+<div class="note"><strong>Before you continue:</strong> this action cannot be undone. You need your six-character Player Code and your current private recovery code, found in your in-game Profile.</div>
+<form id="delete-form" method="post" autocomplete="off">
+<label for="player">Player Code</label><input id="player" type="text" placeholder="XXXXXX" maxlength="12" autocapitalize="characters" spellcheck="false" autocomplete="off" required>
+<label for="recovery">Private Recovery Code</label><input id="recovery" type="password" placeholder="XXXX-XXXX-XXXX" maxlength="20" autocapitalize="characters" spellcheck="false" autocomplete="off" required aria-describedby="private-note">
+<small id="private-note">Never post your private recovery code publicly or send it to someone else.</small>
+<label class="check"><input id="confirm" type="checkbox" required><span>I understand that my account, online results and ranking will be permanently deleted.</span></label>
+<button id="submit" type="submit" disabled>Delete account permanently</button>
+</form><noscript><p>JavaScript is required for secure online account deletion. Enable JavaScript or use the in-app Profile &rarr; Delete account option.</p></noscript>
+<div id="status" role="status" aria-live="polite" tabindex="-1"></div>
+<h2>What will be deleted?</h2><ul><li>Account identifier, public Player Code and profile.</li><li>Saved online game results, including difficulty, position, solve time, move count and date; associated ranking entries.</li><li>Stored recovery-code hash and account-linked recovery and deletion attempt records.</li></ul>
+<p>After a successful request, these records are deleted from the live game database immediately. Data stored only on your device (such as local puzzle progress and settings) cannot be erased by this website. To clear local data, use the app's account deletion option before web deletion, or clear the app's storage in your device settings. Infrastructure backups and service logs may follow separate retention periods.</p>
+<h2>Can't find your codes?</h2><p>If you still have access to your account in the app, open <strong>Profile &rarr; Delete account</strong>, or generate a new recovery code there. Without a valid recovery code, this page cannot verify ownership or delete an account.</p>
+<footer><a href="privacy.html">Privacy policy</a> &middot; ARM Ring Puzzle<br><span class="muted">For privacy questions: <a href="mailto:ringpuzzle.s@gmail.com">ringpuzzle.s@gmail.com</a> (do not send your recovery code).</span></footer>
+</main><script>
+'use strict';
+// Public Supabase anon key, identical to the app's public client configuration.
+// Never replace this with a service_role or secret key.
+const base = 'https://ycfienuqgiwxrhipisvu.supabase.co';
+const publicKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InljZmllbnVxZ2l3eHJoaXBpc3Z1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE5ODA5MDIsImV4cCI6MjEwNzU1NjkwMn0.rUkZtfxmkocYFj4IIJBIlD51wn060o3w6vCdTnllS8c';
+const form=document.getElementById('delete-form'), player=document.getElementById('player'), recovery=document.getElementById('recovery'), confirmBox=document.getElementById('confirm'), submit=document.getElementById('submit'), status=document.getElementById('status');
+let busy=false, done=false;
+function update(){submit.disabled=busy||done||!confirmBox.checked;}
+function message(text,kind){status.textContent=text;status.dataset.kind=kind;status.focus();}
+confirmBox.addEventListener('change',update);update();
+form.addEventListener('submit',async event=>{
+ event.preventDefault();if(busy||done||!confirmBox.checked)return;
+ const p=player.value.trim().toUpperCase(), r=recovery.value.toUpperCase().replace(/[\s-]/g,'');
+ if(!/^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/.test(p)||!/^[A-Z2-9]{12}$/.test(r)){message('Check your six-character Player Code and twelve-character recovery code.','error');return;}
+ busy=true;update();player.disabled=true;recovery.disabled=true;confirmBox.disabled=true;
+ message('Verifying your codes and deleting the account…','pending');
+ const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),20000);
+ try{
+  const response=await fetch(base+'/rest/v1/rpc/delete_account_web_v1',{method:'POST',headers:{'apikey':publicKey,'Authorization':'Bearer '+publicKey,'Content-Type':'application/json'},body:JSON.stringify({p_player_code:p,p_recovery_code:r}),cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});
+  if(!response.ok)throw new Error('Request failed');
+  const result=await response.json();
+  if(result==='deleted'){done=true;form.reset();form.hidden=true;message('Your account and associated online game data have been deleted.','success');}
+  else if(result==='not_verified'){message('Could not verify your codes. Check that both codes are current. If you have tried repeatedly, wait one hour before trying again.','error');}
+  else throw new Error('Unexpected response');
+ }catch(_){message('Deletion could not be confirmed. The request may have completed. Check your account in the app if available, or try again later.','error');}
+ finally{clearTimeout(timer);recovery.value='';confirmBox.checked=false;busy=false;player.disabled=done;recovery.disabled=done;confirmBox.disabled=done;update();}
+});
+</script></body></html>
